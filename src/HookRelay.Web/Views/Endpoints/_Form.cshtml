@@ -1,0 +1,16 @@
+@model EndpointFormViewModel
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" maxlength="100" autocomplete="off" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="TargetUrl" class="form-label"></label>
+        <input asp-for="TargetUrl" class="form-control" placeholder="https://example.com/webhooks" autocomplete="off" />
+        <span asp-validation-for="TargetUrl" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>

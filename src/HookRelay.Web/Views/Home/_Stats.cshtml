@@ -1,0 +1,22 @@
+@model DashboardStatsDto
+<div class="row g-3 mb-4">
+    @foreach (var status in Enum.GetValues<EventStatus>())
+    {
+        <div class="col-6 col-md">
+            <a class="card text-decoration-none text-body" asp-controller="Events" asp-action="Index" asp-route-status="@status">
+                <div class="card-body">
+                    <div class="mb-1"><partial name="_StatusBadge" model="status" /></div>
+                    <div class="display-6">@Model.CountsByStatus.GetValueOrDefault(status)</div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+<h2 class="h5">Last 24 hours</h2>
+<dl class="row">
+    <dt class="col-sm-3">Received</dt><dd class="col-sm-9">@Model.Received24h</dd>
+    <dt class="col-sm-3">Delivered</dt><dd class="col-sm-9">@Model.Delivered24h</dd>
+    <dt class="col-sm-3">Failed</dt><dd class="col-sm-9">@Model.Failed24h</dd>
+    <dt class="col-sm-3">Success rate</dt>
+    <dd class="col-sm-9">@(Model.SuccessRate24h is { } rate ? rate.ToString("P0") : "No finished deliveries yet")</dd>
+</dl>

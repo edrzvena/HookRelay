@@ -1,0 +1,63 @@
+@model (EndpointSummaryDto Item, string IngestBaseUrl)
+@{
+    var ep = Model.Item.Endpoint;
+    var counts = Model.Item.Counts;
+    var archived = ep.ArchivedAt is not null;
+    var ingestUrl = $"{Model.IngestBaseUrl}/in/{ep.Token}";
+}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <h2 class="h5 mb-1">
+                @ep.Name
+                @if (archived) { <span class="badge text-bg-dark">Archived</span> }
+                else if (ep.IsPaused) { <span class="badge text-bg-warning">Paused</span> }
+            </h2>
+            <div>
+                @foreach (var status in Enum.GetValues<EventStatus>())
+                {
+                    var n = counts.GetValueOrDefault(status);
+                    if (n > 0)
+                    {
+                        <a asp-controller="Events" asp-action="Index" asp-route-endpointId="@ep.Id" asp-route-status="@status">
+                            <span class="badge text-bg-light border">@status @n</span>
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+        <div class="small text-muted">Forwards to <span class="text-break">@ep.TargetUrl</span></div>
+        <div class="input-group input-group-sm my-2">
+            <input class="form-control mono" type="text" readonly value="@ingestUrl" aria-label="Ingest URL" />
+            <button type="button" class="btn btn-outline-secondary" data-copy="@ingestUrl">Copy</button>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-sm btn-outline-secondary" asp-controller="Events" asp-action="Index" asp-route-endpointId="@ep.Id">Events</a>
+            @if (!archived)
+            {
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@ep.Id">Edit</a>
+                @if (ep.IsPaused)
+                {
+                    <form method="post" asp-action="Resume" asp-route-id="@ep.Id">
+                        <button class="btn btn-sm btn-outline-success" type="submit">Resume</button>
+                    </form>
+                }
+                else
+                {
+                    <form method="post" asp-action="Pause" asp-route-id="@ep.Id">
+                        <button class="btn btn-sm btn-outline-warning" type="submit">Pause</button>
+                    </form>
+                }
+                @if (counts.GetValueOrDefault(EventStatus.Failed) > 0)
+                {
+                    <form method="post" asp-action="ReplayFailed" asp-route-id="@ep.Id" data-confirm="Requeue all failed events of this endpoint?">
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Replay failed</button>
+                    </form>
+                }
+                <form method="post" asp-action="Archive" asp-route-id="@ep.Id" data-confirm="Archive this endpoint? It becomes read-only and stops accepting webhooks.">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Archive</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,15 @@
+@model EndpointFormViewModel
+@{
+    ViewData["Title"] = "Edit endpoint";
+    var endpoint = (EndpointDto)ViewData["Endpoint"]!;
+    var ingestUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/in/{endpoint.Token}";
+}
+<h1 class="h3 mb-3">Edit endpoint</h1>
+<div class="mb-3">
+    <label class="form-label" for="ingest-url">Ingest URL</label>
+    <div class="input-group">
+        <input id="ingest-url" class="form-control mono" type="text" readonly value="@ingestUrl" />
+        <button type="button" class="btn btn-outline-secondary" data-copy="@ingestUrl">Copy</button>
+    </div>
+</div>
+<partial name="_Form" model="Model" />
