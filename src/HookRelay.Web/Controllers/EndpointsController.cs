@@ -1,15 +1,19 @@
 using HookRelay.Core.Dtos;
 using HookRelay.Core.Exceptions;
 using HookRelay.Core.Interfaces.Services;
+using HookRelay.Web.Endpoints;
 using HookRelay.Web.Filters;
 using HookRelay.Web.Http;
+using HookRelay.Web.TestEvents;
 using HookRelay.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HookRelay.Web.Controllers;
 
 [Route("endpoints")]
-public class EndpointsController(IEndpointService endpoints, IEventService events) : Controller
+public class EndpointsController(
+    IEndpointService endpoints, IEventService events, IIngestService ingest, IConfiguration config, TimeProvider clock)
+    : Controller
 {
     private const string SuccessKey = "Success";
 
@@ -100,6 +104,59 @@ public class EndpointsController(IEndpointService endpoints, IEventService event
         await endpoints.ArchiveAsync(id, ct);
         TempData[SuccessKey] = "Endpoint archived.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet("{id:guid}/test")]
+    public async Task<IActionResult> SendTest(Guid id, string? template, CancellationToken ct)
+    {
+        var endpoint = await endpoints.GetAsync(id, ct);
+        if (endpoint.ArchivedAt is not null)
+        {
+            TempData[ServiceExceptionFilter.ErrorKey] = "Endpoint is archived.";
+            return RedirectToAction(nameof(Index));
+        }
+        var name = TestEventTemplates.Normalize(template);
+        return View(ForEndpoint(endpoint, new SendTestEventViewModel
+        {
+            Template = name,
+            Body = TestEventTemplates.Build(name, Random.Shared, clock.GetUtcNow().UtcDateTime)
+        }));
+    }
+
+    [HttpPost("{id:guid}/test")]
+    public async Task<IActionResult> SendTest(Guid id, SendTestEventViewModel form, CancellationToken ct)
+    {
+        var endpoint = await endpoints.GetAsync(id, ct);
+        form.Template = TestEventTemplates.Normalize(form.Template);
+        if (!ModelState.IsValid) return View(ForEndpoint(endpoint, form));
+
+        var body = System.Text.Encoding.UTF8.GetBytes(form.Body);
+        var limit = config.GetValue("Ingest:MaxBodyBytes", IngestEndpoints.DefaultMaxBodyBytes);
+        if (body.Length > limit)
+        {
+            ModelState.AddModelError(nameof(form.Body), $"Body is larger than {limit} bytes.");
+            return View(ForEndpoint(endpoint, form));
+        }
+
+        try
+        {
+            var eventId = await ingest.SendTestAsync(id, body, ct);
+            TempData[SuccessKey] = "Test event sent.";
+            return RedirectToAction("Details", "Events", new { id = eventId });
+        }
+        catch (BusinessException ex) when (ex is not NotFoundException)
+        {
+            ModelState.AddModelError(nameof(form.Body), ex.Message);
+            return View(ForEndpoint(endpoint, form));
+        }
+    }
+
+    private static SendTestEventViewModel ForEndpoint(EndpointDto endpoint, SendTestEventViewModel model)
+    {
+        model.EndpointId = endpoint.Id;
+        model.EndpointName = endpoint.Name;
+        model.IsPaused = endpoint.IsPaused;
+        return model;
     }
 
     [HttpPost("{id:guid}/replay-failed")]

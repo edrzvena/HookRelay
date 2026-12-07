@@ -5,7 +5,9 @@
     var body = Model.Body;
 }
 <p><a asp-controller="Events" asp-action="Index" asp-route-endpointId="@e.EndpointId">&larr; Events</a></p>
-<h1 class="h4 mono mb-3">@e.Method @(e.Path.Length == 0 ? "/" : e.Path)</h1>
+<h1 class="h4 mono mb-3">@e.Method @(e.Path.Length == 0 ? "/" : e.Path)
+    @if (e.IsTest) { <span class="badge text-bg-info align-middle">TEST</span> }
+</h1>
 
 <div data-live>
     @await Html.PartialAsync("_Live", e)

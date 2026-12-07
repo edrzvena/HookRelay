@@ -23,6 +23,7 @@ else
                         <td class="mono text-break">@e.Method @(e.Path.Length == 0 ? "/" : e.Path)</td>
                         <td>
                             <partial name="_StatusBadge" model="e.Status" />
+                            @if (e.IsTest) { <span class="badge text-bg-info">TEST</span> }
                             @if (e.Status == EventStatus.Retrying)
                             {
                                 <span class="small text-muted">in <time data-next-attempt="@e.NextAttemptAt.Iso()">...</time></span>

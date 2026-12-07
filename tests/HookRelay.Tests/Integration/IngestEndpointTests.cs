@@ -190,5 +190,8 @@ public class IngestEndpointTests(SqlServerFixture sql)
     {
         public Task<Guid> IngestAsync(HookRelay.Core.Dtos.IncomingWebhook request, CancellationToken ct) =>
             throw new InvalidOperationException("storage down");
+
+        public Task<Guid> SendTestAsync(Guid endpointId, byte[] body, CancellationToken ct) =>
+            throw new InvalidOperationException("storage down");
     }
 }

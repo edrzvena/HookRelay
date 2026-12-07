@@ -16,6 +16,30 @@ public class EventClaimTests(SqlServerFixture sql)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task Claim_carries_is_test()
+    {
+        await using var db = await TestDatabase.CreateAsync(sql);
+        Guid testId, realId;
+        await using (var ctx = db.NewContext())
+        {
+            var ep = Endpoint("active");
+            var test = Event(ep, EventStatus.Pending, Now.AddMinutes(-1));
+            test.IsTest = true;
+            var real = Event(ep, EventStatus.Pending, Now.AddMinutes(-1));
+            ctx.AddRange(test, real);
+            await ctx.SaveChangesAsync(Ct);
+            (testId, realId) = (test.Id, real.Id);
+        }
+
+        IReadOnlyList<ClaimedEvent> claimed;
+        await using (var ctx = db.NewContext())
+            claimed = await new EventRepository(ctx).ClaimDueAsync("w1", 10, Now, Lease, Ct);
+
+        Assert.True(claimed.Single(c => c.Id == testId).IsTest);
+        Assert.False(claimed.Single(c => c.Id == realId).IsTest);
+    }
+
+    [Fact]
     public async Task Claims_only_due_pending_or_retrying_events_of_active_endpoints()
     {
         await using var db = await TestDatabase.CreateAsync(sql);

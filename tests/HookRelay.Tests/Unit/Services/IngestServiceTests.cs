@@ -96,4 +96,83 @@ public class IngestServiceTests
         Assert.Single(_events.Items);
         Assert.Equal(1, _uow.SaveCount);
     }
+
+    private static readonly byte[] Json = """{"hello":"world"}"""u8.ToArray();
+
+    [Fact]
+    public async Task Send_test_stores_a_pending_json_test_event()
+    {
+        var ep = AddEndpoint();
+
+        var id = await _sut.SendTestAsync(ep.Id, Json, TestContext.Current.CancellationToken);
+
+        var evt = Assert.Single(_events.Items);
+        Assert.Equal(id, evt.Id);
+        Assert.True(evt.IsTest);
+        Assert.Equal(ep.Id, evt.EndpointId);
+        Assert.Equal("POST", evt.Method);
+        Assert.Equal("", evt.Path);
+        Assert.Equal("", evt.QueryString);
+        Assert.Equal("application/json", evt.ContentType);
+        Assert.Equal([new HeaderEntry("Content-Type", "application/json"), new HeaderEntry("User-Agent", "HookRelay-Test")],
+            evt.Headers);
+        Assert.Equal(Json, evt.Body);
+        Assert.Null(evt.SourceIp);
+        Assert.Equal(EventStatus.Pending, evt.Status);
+        Assert.Equal(Now, evt.ReceivedAt);
+        Assert.Equal(Now, evt.NextAttemptAt);
+        Assert.Equal(AttemptTrigger.Automatic, evt.NextTrigger);
+        Assert.Equal(1, _uow.SaveCount);
+    }
+
+    [Fact]
+    public async Task Send_test_on_paused_endpoint_is_stored()
+    {
+        var ep = AddEndpoint(paused: true);
+
+        await _sut.SendTestAsync(ep.Id, Json, TestContext.Current.CancellationToken);
+
+        Assert.Equal(EventStatus.Pending, Assert.Single(_events.Items).Status);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Send_test_on_unknown_or_archived_endpoint_throws_not_found(bool archived)
+    {
+        var ep = AddEndpoint(archived: archived);
+        var id = archived ? ep.Id : Guid.NewGuid();
+
+        await Assert.ThrowsAsync<NotFoundException>(
+            () => _sut.SendTestAsync(id, Json, TestContext.Current.CancellationToken));
+
+        Assert.Empty(_events.Items);
+        Assert.Equal(0, _uow.SaveCount);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("{")]
+    [InlineData("<script>alert(1)</script>")]
+    public async Task Send_test_rejects_invalid_json(string body)
+    {
+        var ep = AddEndpoint();
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(
+            () => _sut.SendTestAsync(ep.Id, System.Text.Encoding.UTF8.GetBytes(body), TestContext.Current.CancellationToken));
+
+        Assert.Equal("Body must be valid JSON.", ex.Message);
+        Assert.Empty(_events.Items);
+    }
+
+    [Fact]
+    public async Task Real_ingest_is_never_a_test_event()
+    {
+        AddEndpoint();
+        var spoofed = Request() with { Headers = [new HeaderEntry("X-HookRelay-Test", "true")] };
+
+        await _sut.IngestAsync(spoofed, TestContext.Current.CancellationToken);
+
+        Assert.False(Assert.Single(_events.Items).IsTest);
+    }
 }

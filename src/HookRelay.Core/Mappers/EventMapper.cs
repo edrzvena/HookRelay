@@ -14,5 +14,5 @@ public static class EventMapper
         e.Id, e.EndpointId, e.Endpoint!.Name, e.Endpoint.TargetUrl, e.ReceivedAt, e.Method, e.Path, e.QueryString,
         e.Headers, e.Body, e.ContentType, e.SourceIp, e.Status, e.AttemptCount, e.NextAttemptAt, e.DeliveredAt,
         e.LastError, e.Attempts.OrderByDescending(a => a.AttemptNumber).Select(a => a.ToDto()).ToList(),
-        e.Endpoint.ArchivedAt is not null);
+        e.Endpoint.ArchivedAt is not null, e.IsTest);
 }

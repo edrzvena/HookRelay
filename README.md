@@ -54,6 +54,8 @@ Stop with `docker compose down` (data kept) or `docker compose down -v` (data de
 
 ## Try the demo
 
+0. **From the browser.** Open **Endpoints → Send test event** on *FakeShop Payments*, pick a template (`payment.succeeded`, `payment.failed`, `refund.created` or your own JSON) and press **Send**. You land on the event and watch it get delivered. Test events carry a **TEST** badge, and the target receives `X-HookRelay-Test: true` so it can ignore them. The steps below use the Simulator to send in bulk.
+
 1. **Happy path.** Send five payment notifications:
    ```bash
    docker compose run --rm simulator --count 5
@@ -101,7 +103,7 @@ flowchart LR
 
 1. **Ingest.** `/in/{token}` and `/in/{token}/{**path}` accept every HTTP method. The request (method, sub-path, query, all headers including repeats, raw body) is committed to SQL Server first. Only then is `200 {"eventId":"..."}` returned. Unknown token gives `404`, a body over 1 MB gives `413`, and a database failure gives `503` so the sender retries from its side.
 2. **Claim.** Each worker claims due events with one SQL statement (`UPDLOCK, READPAST, ROWLOCK`) and takes a 60 s lease on them. Concurrent workers skip each other's rows instead of blocking.
-3. **Deliver.** The original method, body and `Content-Type` are sent to the endpoint's target URL, with the sub-path and query appended. Hop-by-hop headers, `Host` and `Content-Length` are dropped, and any incoming `X-HookRelay-*` header is stripped. HookRelay then adds `X-HookRelay-Event-Id` and `X-HookRelay-Attempt`. Redirects are not followed.
+3. **Deliver.** The original method, body and `Content-Type` are sent to the endpoint's target URL, with the sub-path and query appended. Hop-by-hop headers, `Host` and `Content-Length` are dropped, and any incoming `X-HookRelay-*` header is stripped. HookRelay then adds `X-HookRelay-Event-Id` and `X-HookRelay-Attempt`, plus `X-HookRelay-Test: true` for events sent from the dashboard's **Send test event** form. Redirects are not followed.
 4. **Record.** Every attempt is stored with status code, duration, response headers and the first 8 KB of the response body. The event's next state is written in the same transaction, guarded by lease ownership.
 5. **Maintain.** Hangfire runs two recurring jobs in the worker. `recover-stuck-events` (every minute) puts events whose lease expired back to Retrying. `retention` (daily) deletes **Delivered** events older than 30 days. Failed events are never deleted automatically.
 

@@ -32,6 +32,7 @@ public class WebhookEventConfiguration : IEntityTypeConfiguration<WebhookEvent>
         b.Property(e => e.NextTrigger).HasConversion<string>().HasMaxLength(16);
         b.Property(e => e.LockedBy).HasMaxLength(128);
         b.Property(e => e.LastError).HasMaxLength(2000);
+        b.Property(e => e.IsTest).HasDefaultValue(false);
         b.Property(e => e.RowVersion).IsRowVersion();
 
         b.HasOne(e => e.Endpoint).WithMany().HasForeignKey(e => e.EndpointId).OnDelete(DeleteBehavior.Restrict);

@@ -8,9 +8,9 @@ namespace HookRelay.Tests.Unit.Policies;
 public class ForwardRequestFactoryTests
 {
     private static ClaimedEvent Evt(string target = "https://t", string path = "", string query = "",
-        IReadOnlyList<HeaderEntry>? headers = null) =>
+        IReadOnlyList<HeaderEntry>? headers = null, bool isTest = false) =>
         new(Guid.NewGuid(), Guid.NewGuid(), target, "POST", path, query, headers ?? [],
-            [1, 2, 3], "application/json", 0, 0, AttemptTrigger.Automatic);
+            [1, 2, 3], "application/json", 0, 0, AttemptTrigger.Automatic, isTest);
 
     [Theory]
     [InlineData("https://t/x",       "",          "",    "https://t/x")]
@@ -35,5 +35,21 @@ public class ForwardRequestFactoryTests
         Assert.Equal(["3"], req.Headers.Where(h => h.Name == "X-HookRelay-Attempt").Select(h => h.Value));
         Assert.Equal("application/json", req.ContentType);
         Assert.Same(evt.Body, req.Body);
+    }
+
+    [Fact]
+    public void Test_event_gets_test_header()
+    {
+        var req = ForwardRequestFactory.Create(Evt(isTest: true), attemptNumber: 1);
+
+        Assert.Equal(["true"], req.Headers.Where(h => h.Name == "X-HookRelay-Test").Select(h => h.Value));
+    }
+
+    [Fact]
+    public void Non_test_event_never_forwards_a_test_header_even_if_spoofed()
+    {
+        var req = ForwardRequestFactory.Create(Evt(headers: [new("X-HookRelay-Test", "true")]), attemptNumber: 1);
+
+        Assert.DoesNotContain(req.Headers, h => h.Name.Equals("X-HookRelay-Test", StringComparison.OrdinalIgnoreCase));
     }
 }
