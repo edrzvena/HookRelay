@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <UserSecretsId>dotnet-HookRelay.Worker-d99630f6-364e-444a-b598-f72173a38048</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Hangfire.Core" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HookRelay.Core\HookRelay.Core.csproj" />
+    <ProjectReference Include="..\HookRelay.Infrastructure\HookRelay.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
