@@ -37,7 +37,7 @@ public class EventRepository(AppDbContext db) : IEventRepository
         WITH due AS (
             SELECT TOP (@batch)
                 e.Id, e.EndpointId, e.Method, e.[Path], e.QueryString, e.Headers, e.Body, e.ContentType,
-                e.AttemptCount, e.CycleAttemptCount, e.NextTrigger, e.NextAttemptAt,
+                e.AttemptCount, e.CycleAttemptCount, e.NextTrigger, e.NextAttemptAt, e.IsTest,
                 e.[Status], e.LockedBy, e.LockedUntil
             FROM [relay].[Events] e WITH (UPDLOCK, READPAST, ROWLOCK, INDEX({WebhookEventConfiguration.ClaimIndexName}))
             JOIN [relay].[Endpoints] p ON p.Id = e.EndpointId
@@ -50,7 +50,7 @@ public class EventRepository(AppDbContext db) : IEventRepository
         SET [Status] = @delivering, LockedBy = @workerId, LockedUntil = @leaseUntil
         OUTPUT inserted.Id, inserted.EndpointId, ep.TargetUrl, inserted.Method, inserted.[Path],
                inserted.QueryString, inserted.Headers, inserted.Body, inserted.ContentType, inserted.AttemptCount,
-               inserted.CycleAttemptCount, inserted.NextTrigger, inserted.NextAttemptAt
+               inserted.CycleAttemptCount, inserted.NextTrigger, inserted.NextAttemptAt, inserted.IsTest
         FROM due d
         JOIN [relay].[Endpoints] ep ON ep.Id = d.EndpointId;
         """;
@@ -88,7 +88,7 @@ public class EventRepository(AppDbContext db) : IEventRepository
             .Select(r => new ClaimedEvent(
                 r.Id, r.EndpointId, r.TargetUrl, r.Method, r.Path, r.QueryString,
                 HeaderListJson.Deserialize(r.Headers), r.Body, r.ContentType,
-                r.AttemptCount, r.CycleAttemptCount, Enum.Parse<AttemptTrigger>(r.NextTrigger)))
+                r.AttemptCount, r.CycleAttemptCount, Enum.Parse<AttemptTrigger>(r.NextTrigger), r.IsTest))
             .ToList();
     }
 
@@ -163,7 +163,7 @@ public class EventRepository(AppDbContext db) : IEventRepository
             .Skip((filter.Page - 1) * filter.PageSize).Take(filter.PageSize)
             .Select(e => new EventListItemDto(
                 e.Id, e.EndpointId, e.Endpoint!.Name, e.ReceivedAt, e.Method, e.Path, e.Status, e.AttemptCount,
-                e.NextAttemptAt, e.LastError))
+                e.NextAttemptAt, e.LastError, e.IsTest))
             .ToListAsync(ct);
         return new PagedResult<EventListItemDto>(items, filter.Page, filter.PageSize, total);
     }
@@ -239,5 +239,6 @@ public class EventRepository(AppDbContext db) : IEventRepository
         public int CycleAttemptCount { get; init; }
         public string NextTrigger { get; init; } = string.Empty;
         public DateTime NextAttemptAt { get; init; }
+        public bool IsTest { get; init; }
     }
 }

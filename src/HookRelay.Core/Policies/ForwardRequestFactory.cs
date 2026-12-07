@@ -20,6 +20,7 @@ public static class ForwardRequestFactory
             .Append(new HeaderEntry(RelayPrefix + "Event-Id", evt.Id.ToString()))
             .Append(new HeaderEntry(RelayPrefix + "Attempt", attemptNumber.ToString(System.Globalization.CultureInfo.InvariantCulture)))
             .ToList();
+        if (evt.IsTest) headers.Add(new HeaderEntry(RelayPrefix + "Test", "true"));
 
         return new OutboundRequest(evt.Method, BuildUrl(evt), headers, evt.Body, evt.ContentType);
     }

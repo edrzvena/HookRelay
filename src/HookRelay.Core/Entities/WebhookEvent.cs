@@ -29,6 +29,10 @@ public class WebhookEvent
     public DateTime? LockedUntil { get; set; }
     public DateTime? DeliveredAt { get; set; }
     public string? LastError { get; set; }
+
+    /// <summary>Created from the dashboard's "Send test event"; forwarded with <c>X-HookRelay-Test: true</c>.</summary>
+    public bool IsTest { get; set; }
+
     public byte[] RowVersion { get; set; } = [];
     public List<DeliveryAttempt> Attempts { get; set; } = [];
 }
