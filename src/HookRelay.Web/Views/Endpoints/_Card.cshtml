@@ -35,6 +35,7 @@
             <a class="btn btn-sm btn-outline-secondary" asp-controller="Events" asp-action="Index" asp-route-endpointId="@ep.Id">Events</a>
             @if (!archived)
             {
+                <a class="btn btn-sm btn-outline-primary" asp-action="SendTest" asp-route-id="@ep.Id">Send test event</a>
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@ep.Id">Edit</a>
                 @if (ep.IsPaused)
                 {

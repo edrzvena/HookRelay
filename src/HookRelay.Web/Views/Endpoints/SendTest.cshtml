@@ -1,0 +1,36 @@
+@using HookRelay.Web.TestEvents
+@model SendTestEventViewModel
+@{
+    ViewData["Title"] = "Send test event";
+}
+<p><a asp-action="Index">&larr; Endpoints</a></p>
+<h1 class="h3 mb-1">Send test event</h1>
+<p class="text-muted mb-3">to <strong>@Model.EndpointName</strong></p>
+
+@if (Model.IsPaused)
+{
+    <div class="alert alert-warning">This endpoint is paused: the event is stored and delivered after you resume it.</div>
+}
+
+<div class="mb-3">
+    <div class="form-label">Template</div>
+    <div class="btn-group flex-wrap" role="group" aria-label="Templates">
+        @foreach (var name in TestEventTemplates.Names)
+        {
+            <a class="btn btn-sm @(name == Model.Template ? "btn-primary" : "btn-outline-primary")"
+               asp-action="SendTest" asp-route-id="@Model.EndpointId" asp-route-template="@name">@name</a>
+        }
+    </div>
+</div>
+
+<form method="post" asp-action="SendTest" asp-route-id="@Model.EndpointId">
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Template" />
+    <div class="mb-3">
+        <label asp-for="Body" class="form-label">Body (JSON)</label>
+        <textarea asp-for="Body" class="form-control mono" rows="16" spellcheck="false"></textarea>
+        <div class="form-text">Sent as POST with Content-Type: application/json. The target receives X-HookRelay-Test: true.</div>
+    </div>
+    <button class="btn btn-primary" type="submit">Send</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>
