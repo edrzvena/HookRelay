@@ -5,8 +5,8 @@ namespace HookRelay.Tests.Integration.Infrastructure;
 /// <summary>One SQL Server container per test run, shared by every test in the "sql" collection.</summary>
 public sealed class SqlServerFixture : IAsyncLifetime
 {
-    // Keep in sync with docker-compose (Task 14 pins the exact CU).
-    public const string Image = "mcr.microsoft.com/mssql/server:2022-latest";
+    // Same image as docker-compose.yml; keep the two in sync.
+    public const string Image = "mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04";
 
     private readonly MsSqlContainer _container = new MsSqlBuilder(Image)
         .Build();
