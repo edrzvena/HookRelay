@@ -8,7 +8,7 @@
 
 # ---------- build: restore once, publish every app ----------
 # Runs on the build machine's architecture and cross-publishes for TARGETARCH (fast on Apple Silicon and CI).
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.100 AS build
 ARG TARGETARCH
 WORKDIR /src
 
