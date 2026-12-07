@@ -6,6 +6,7 @@ using HookRelay.Core.Interfaces.Services;
 using HookRelay.Core.Policies;
 using HookRelay.Core.Services;
 using HookRelay.Infrastructure.Data;
+using HookRelay.Infrastructure.Data.Seed;
 using HookRelay.Infrastructure.Options;
 using HookRelay.Infrastructure.Providers;
 using HookRelay.Infrastructure.Repositories;
@@ -70,6 +71,9 @@ public static class DependencyInjection
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddTransient<RecoverStuckEventsJob>();
         services.AddTransient<RetentionJob>();
+
+        services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
+        services.AddScoped<DemoSeeder>();
         return services;
     }
 

@@ -1,5 +1,6 @@
 using Hangfire;
 using HookRelay.Infrastructure;
+using HookRelay.Infrastructure.Data.Seed;
 using HookRelay.Web.Endpoints;
 using HookRelay.Web.Filters;
 using HookRelay.Web.Hangfire;
@@ -21,6 +22,10 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHookRelayHangfire(builder.Configuration, runServer: false);
 
 var app = builder.Build();
+
+// Demo data (off unless Seed:DemoEndpoint:Enabled=true, which docker-compose sets).
+await using (var scope = app.Services.CreateAsyncScope())
+    await scope.ServiceProvider.GetRequiredService<DemoSeeder>().SeedAsync(app.Lifetime.ApplicationStopping);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
