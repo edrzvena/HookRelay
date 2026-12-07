@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FakeShop</title>
+  <link rel="stylesheet" href="fakeshop.css">
+</head>
+<body>
+  <h1>FakeShop</h1>
+  <p class="muted">Demo webhook receiver. Pick a mode to see how HookRelay reacts.</p>
+  <section>
+    <h2>Mode: <span id="mode">...</span></h2>
+    <div id="modes"></div>
+  </section>
+  <section>
+    <h2>Duplicates ignored: <span id="duplicates">0</span></h2>
+  </section>
+  <section>
+    <h2>Received orders</h2>
+    <table>
+      <thead><tr><th>Event id</th><th>Type</th><th>Order id</th><th>Amount</th><th>Received at (UTC)</th></tr></thead>
+      <tbody id="orders"></tbody>
+    </table>
+  </section>
+  <script src="fakeshop.js"></script>
+</body>
+</html>
