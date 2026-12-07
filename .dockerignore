@@ -1,0 +1,20 @@
+# Keep the build context small and free of secrets and local build output.
+**/bin/
+**/obj/
+**/TestResults/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/.DS_Store
+.git/
+.github/
+.superpowers/
+tests/
+.env
+.env.*
+!.env.example
+docker-compose*.yml
+Dockerfile
+.dockerignore
+*.md
