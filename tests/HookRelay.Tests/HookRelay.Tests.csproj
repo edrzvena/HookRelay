@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HookRelay.Core\HookRelay.Core.csproj" />
+    <ProjectReference Include="..\..\src\HookRelay.Infrastructure\HookRelay.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\HookRelay.Web\HookRelay.Web.csproj" />
+    <ProjectReference Include="..\..\src\HookRelay.Worker\HookRelay.Worker.csproj" />
+    <ProjectReference Include="..\..\tools\HookRelay.FakeShop\HookRelay.FakeShop.csproj" />
+    <ProjectReference Include="..\..\tools\HookRelay.Simulator\HookRelay.Simulator.csproj" />
+  </ItemGroup>
+
+</Project>
