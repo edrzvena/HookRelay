@@ -1,0 +1,12 @@
+@model EventStatus
+@{
+    var css = Model switch
+    {
+        EventStatus.Pending => "secondary",
+        EventStatus.Delivering => "info",
+        EventStatus.Delivered => "success",
+        EventStatus.Retrying => "warning",
+        _ => "danger"
+    };
+}
+<span class="badge text-bg-@css">@Model</span>

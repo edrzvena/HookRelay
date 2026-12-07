@@ -1,0 +1,25 @@
+@model EndpointsIndexViewModel
+@if (Model.Active.Count == 0)
+{
+    <p class="text-muted">No endpoints yet. Create one to get an ingest URL.</p>
+}
+@foreach (var item in Model.Active)
+{
+    <partial name="_Card" model="(item, Model.IngestBaseUrl)" />
+}
+@if (Model.Archived.Count > 0)
+{
+    @if (Model.ShowArchived)
+    {
+        <h2 class="h5 mt-4">Archived</h2>
+        @foreach (var item in Model.Archived)
+        {
+            <partial name="_Card" model="(item, Model.IngestBaseUrl)" />
+        }
+        <a asp-action="Index">Hide archived</a>
+    }
+    else
+    {
+        <a asp-action="Index" asp-route-archived="1">Show archived (@Model.Archived.Count)</a>
+    }
+}

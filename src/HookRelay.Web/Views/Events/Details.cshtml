@@ -1,0 +1,54 @@
+@model EventDetailViewModel
+@{
+    ViewData["Title"] = "Event";
+    var e = Model.Event;
+    var body = Model.Body;
+}
+<p><a asp-controller="Events" asp-action="Index" asp-route-endpointId="@e.EndpointId">&larr; Events</a></p>
+<h1 class="h4 mono mb-3">@e.Method @(e.Path.Length == 0 ? "/" : e.Path)</h1>
+
+<div data-live>
+    @await Html.PartialAsync("_Live", e)
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Endpoint</dt><dd class="col-sm-9">@e.EndpointName</dd>
+    <dt class="col-sm-3">Target</dt><dd class="col-sm-9 text-break">@e.TargetUrl</dd>
+    <dt class="col-sm-3">Received</dt><dd class="col-sm-9">@e.ReceivedAt.Stamp()</dd>
+    <dt class="col-sm-3">Query</dt><dd class="col-sm-9 mono text-break">@(e.QueryString.Length == 0 ? "-" : e.QueryString)</dd>
+    <dt class="col-sm-3">Source IP</dt><dd class="col-sm-9">@(e.SourceIp ?? "-")</dd>
+</dl>
+
+<h2 class="h5">Headers</h2>
+<div class="table-responsive mb-3">
+    <table class="table table-sm mono">
+        <tbody>
+            @foreach (var h in e.Headers)
+            {
+                <tr><th class="text-nowrap">@h.Name</th><td class="text-break">@h.Value</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5">Body</h2>
+@switch (body.Kind)
+{
+    case BodyKind.Empty:
+        <p class="text-muted">Empty body.</p>
+        break;
+    case BodyKind.Binary:
+        <p class="small text-muted">
+            Binary content, @body.SizeBytes bytes@(e.ContentType is null ? "" : $" ({e.ContentType})").
+            @(body.SizeBytes > BodyFormatter.BinaryPreviewBytes ? $"Base64 of the first {BodyFormatter.BinaryPreviewBytes} bytes:" : "Base64:")
+        </p>
+        <pre class="body-pre">@body.Display</pre>
+        break;
+    default:
+        <p class="small text-muted">
+            @body.Kind, @body.SizeBytes bytes@(e.ContentType is null ? "" : $" ({e.ContentType})").
+            @if (body.Truncated) { <text>Showing first 64 KB of @body.SizeBytes bytes.</text> }
+        </p>
+        <pre class="body-pre">@body.Display</pre>
+        break;
+}

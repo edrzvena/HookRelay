@@ -1,0 +1,31 @@
+@model EventsIndexViewModel
+@{
+    ViewData["Title"] = "Events";
+}
+<h1 class="h3 mb-3">Events</h1>
+<form method="get" class="row g-2 mb-3" asp-controller="Events" asp-action="Index">
+    <div class="col-auto">
+        <label class="visually-hidden" for="status">Status</label>
+        <select id="status" name="status" class="form-select form-select-sm">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<EventStatus>())
+            {
+                <option value="@s" selected="@(Model.Status == s)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <label class="visually-hidden" for="endpointId">Endpoint</label>
+        <select id="endpointId" name="endpointId" class="form-select form-select-sm">
+            <option value="">All endpoints</option>
+            @foreach (var e in Model.Endpoints)
+            {
+                <option value="@e.Id" selected="@(Model.EndpointId == e.Id)">@e.Name@(e.IsArchived ? " (archived)" : "")</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-sm btn-outline-primary" type="submit">Filter</button></div>
+</form>
+<div data-live>
+    @await Html.PartialAsync("_List", Model)
+</div>

@@ -1,0 +1,8 @@
+@model DashboardStatsDto
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<h1 class="h3 mb-3">Dashboard</h1>
+<div data-live>
+    @await Html.PartialAsync("_Stats", Model)
+</div>

@@ -1,0 +1,11 @@
+@model EndpointsIndexViewModel
+@{
+    ViewData["Title"] = "Endpoints";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Endpoints</h1>
+    <a class="btn btn-primary" asp-action="Create">New endpoint</a>
+</div>
+<div data-live>
+    @await Html.PartialAsync("_List", Model)
+</div>
