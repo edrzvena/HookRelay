@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HookRelay.Core/HookRelay.Core.csproj" />
+    <Project Path="src/HookRelay.Infrastructure/HookRelay.Infrastructure.csproj" />
+    <Project Path="src/HookRelay.Web/HookRelay.Web.csproj" />
+    <Project Path="src/HookRelay.Worker/HookRelay.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HookRelay.Tests/HookRelay.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/HookRelay.FakeShop/HookRelay.FakeShop.csproj" />
+    <Project Path="tools/HookRelay.Simulator/HookRelay.Simulator.csproj" />
+  </Folder>
+</Solution>
