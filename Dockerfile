@@ -1,17 +1,14 @@
-# syntax=docker/dockerfile:1
 # One Dockerfile, five images. Build one with: docker build --target <web|worker|fakeshop|simulator|migrate> .
+# Every base image is pinned to an exact patch and written literally in its FROM line so Dependabot can bump it.
 # The SDK image bundles runtime 10.0.15, the same patch as every runtime image below.
-ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:10.0.404
-ARG ASPNET_IMAGE=mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled
-ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/runtime:10.0.15-noble-chiseled
-# "-extra" adds ICU + tzdata. Microsoft.Data.SqlClient refuses to run in globalization-invariant mode
-# ("Globalization Invariant Mode is not supported"), so every image that talks to SQL Server uses it.
-ARG ASPNET_SQL_IMAGE=mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra
-ARG RUNTIME_DEPS_SQL_IMAGE=mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble-chiseled-extra
+#
+# Images that talk to SQL Server (web, worker, migrate) use the "-extra" chiseled variant, which adds ICU + tzdata:
+# Microsoft.Data.SqlClient refuses to run in globalization-invariant mode ("Globalization Invariant Mode is not
+# supported"). FakeShop and Simulator never touch SQL and use the smaller plain chiseled images.
 
 # ---------- build: restore once, publish every app ----------
 # Runs on the build machine's architecture and cross-publishes for TARGETARCH (fast on Apple Silicon and CI).
-FROM --platform=$BUILDPLATFORM ${SDK_IMAGE} AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
 ARG TARGETARCH
 WORKDIR /src
 
@@ -44,7 +41,7 @@ RUN case "$TARGETARCH" in amd64) rid=linux-x64 ;; arm64) rid=linux-arm64 ;; *) e
       --self-contained -r "$rid" --configuration Release -o /out/migrate/efbundle
 
 # ---------- runtime images: chiseled (no shell, no package manager), non-root, port 8080 ----------
-FROM ${ASPNET_SQL_IMAGE} AS web
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra AS web
 WORKDIR /app
 COPY --from=build /out/web .
 USER $APP_UID
@@ -52,27 +49,27 @@ EXPOSE 8080
 ENTRYPOINT ["dotnet", "HookRelay.Web.dll"]
 
 # Worker needs the ASP.NET Core shared framework too: Hangfire.AspNetCore (via Infrastructure) references it.
-FROM ${ASPNET_SQL_IMAGE} AS worker
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra AS worker
 WORKDIR /app
 COPY --from=build /out/worker .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "HookRelay.Worker.dll"]
 
-FROM ${ASPNET_IMAGE} AS fakeshop
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled AS fakeshop
 WORKDIR /app
 COPY --from=build /out/fakeshop .
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "HookRelay.FakeShop.dll"]
 
-FROM ${RUNTIME_IMAGE} AS simulator
+FROM mcr.microsoft.com/dotnet/runtime:10.0.15-noble-chiseled AS simulator
 WORKDIR /app
 COPY --from=build /out/simulator .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "HookRelay.Simulator.dll"]
 
 # Takes the connection string as an argument: docker run hookrelay-migrate --connection "<conn>"
-FROM ${RUNTIME_DEPS_SQL_IMAGE} AS migrate
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble-chiseled-extra AS migrate
 WORKDIR /app
 COPY --from=build /out/migrate/efbundle .
 USER $APP_UID

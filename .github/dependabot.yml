@@ -1,0 +1,29 @@
+version: 2
+updates:
+  # Directory.Packages.props (central package management) and dotnet-tools.json.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      microsoft:
+        patterns: ["Microsoft.*", "System.*"]
+      hangfire:
+        patterns: ["Hangfire.*"]
+      testing:
+        patterns: ["xunit*", "Testcontainers*"]
+
+  # Base images in the Dockerfile.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dotnet-images:
+        patterns: ["dotnet/*"]
+
+  # Actions are pinned to commit SHAs; Dependabot bumps the SHA and the version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
