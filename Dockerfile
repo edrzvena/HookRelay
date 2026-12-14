@@ -8,7 +8,7 @@
 
 # ---------- build: restore once, publish every app ----------
 # Runs on the build machine's architecture and cross-publishes for TARGETARCH (fast on Apple Silicon and CI).
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 ARG TARGETARCH
 WORKDIR /src
 
@@ -41,7 +41,7 @@ RUN case "$TARGETARCH" in amd64) rid=linux-x64 ;; arm64) rid=linux-arm64 ;; *) e
       --self-contained -r "$rid" --configuration Release -o /out/migrate/efbundle
 
 # ---------- runtime images: chiseled (no shell, no package manager), non-root, port 8080 ----------
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra AS web
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra AS web
 WORKDIR /app
 COPY --from=build /out/web .
 USER $APP_UID
@@ -49,27 +49,27 @@ EXPOSE 8080
 ENTRYPOINT ["dotnet", "HookRelay.Web.dll"]
 
 # Worker needs the ASP.NET Core shared framework too: Hangfire.AspNetCore (via Infrastructure) references it.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra AS worker
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra AS worker
 WORKDIR /app
 COPY --from=build /out/worker .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "HookRelay.Worker.dll"]
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled AS fakeshop
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled AS fakeshop
 WORKDIR /app
 COPY --from=build /out/fakeshop .
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "HookRelay.FakeShop.dll"]
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0.15-noble-chiseled AS simulator
+FROM mcr.microsoft.com/dotnet/runtime:10.0.16-noble-chiseled AS simulator
 WORKDIR /app
 COPY --from=build /out/simulator .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "HookRelay.Simulator.dll"]
 
 # Takes the connection string as an argument: docker run hookrelay-migrate --connection "<conn>"
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble-chiseled-extra AS migrate
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.16-noble-chiseled-extra AS migrate
 WORKDIR /app
 COPY --from=build /out/migrate/efbundle .
 USER $APP_UID
